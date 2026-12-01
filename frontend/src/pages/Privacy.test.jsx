@@ -24,6 +24,9 @@ describe('Privacy', () => {
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
     expect(headings).toEqual(HEADINGS)
     expect(screen.getAllByRole('listitem')).toHaveLength(11)
+    expect(
+      screen.getByText(/every sample in between goes to a technician, whose verdict is the final result for that sample\./),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'g.paul@alustudent.com' })).toHaveAttribute(
       'href',
       'mailto:g.paul@alustudent.com',

@@ -35,6 +35,11 @@ describe('FirstVisitGuide', () => {
     for (const word of ['Negative', 'Referred', 'Positive']) expect(screen.getByText(word)).toBeInTheDocument()
     expect(screen.getByText('How reviewing works.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Queue' })).toHaveAttribute('href', '/queue')
+    const review = screen.getByText('How reviewing works.').closest('p')
+    expect(review).toHaveTextContent('For a referred sample, the technician’s verdict is the final result.')
+    expect(review).toHaveTextContent(
+      'Uploaded samples are not stored, so a referred upload does not join the Queue; it needs to be checked at the microscope.',
+    )
     expect(showButton()).toBeNull()
   })
 

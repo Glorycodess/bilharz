@@ -28,7 +28,7 @@ const SECTIONS = [
   },
   {
     title: 'How decisions are made',
-    text: 'Bilharz counts the tiles where the detector is confident it sees an egg. Under the default Safety setting, a sample with none is cleared, a sample with more than 35 is flagged positive, and every sample in between goes to a technician. Results support screening and are not a diagnosis.',
+    text: 'Bilharz counts the tiles where the detector is confident it sees an egg. Under the default Safety setting, a sample with none is cleared, a sample with more than 35 is flagged positive, and every sample in between goes to a technician, whose verdict is the final result for that sample. Results support screening and are not a diagnosis.',
   },
   {
     title: 'Limits of the tool',

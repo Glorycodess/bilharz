@@ -55,8 +55,10 @@ export default function FirstVisitGuide() {
             Queue
           </Link>
           . A technician with a reviewer account, approved by an admin, opens one, looks at its 12 highest-scoring
-          tiles, and records it as infected or healthy under their name. A review can be edited later, and every
-          version is kept. Results and the queue are open to everyone.
+          tiles, and records it as infected or healthy under their name. For a referred sample, the technician&rsquo;s
+          verdict is the final result. A review can be edited later, and every version is kept. Results and the queue
+          are open to everyone. Uploaded samples are not stored, so a referred upload does not join the Queue; it
+          needs to be checked at the microscope.
         </p>
         <p className="guide__note muted small">Results support screening and are not a diagnosis.</p>
       </div>

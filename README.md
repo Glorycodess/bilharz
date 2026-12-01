@@ -104,6 +104,9 @@ starts.
 
 ### Technical requirements
 
+**Python 3.12 or newer is required** (3.11 and older cannot install the pinned
+dependencies: numpy 2.5 and scipy 1.18 need 3.12).
+
 | | Version |
 |---|---|
 | Python (local) | 3.12 to 3.14 (developed on 3.14.7) |
@@ -201,6 +204,20 @@ writes patient-level bootstrap intervals to `docs/evidence/bootstrap.json`
 ([docs/testing.md](docs/testing.md#bootstrap-intervals)). It needs scipy and
 scikit-learn, which `requirements-dev.txt` installs.
 
+### Reviewer sensitivity analysis
+
+```bash
+python3 scripts/reviewer_sensitivity.py
+```
+
+The headline results assume the technician reads every referred sample
+correctly. This script recalculates the expected final sensitivity and
+specificity when the reviewer is 100%, 95%, 90%, 85% or 80% accurate, from the
+pooled cross-validation counts in `docs/evidence/confusion.json`. It is a
+calculation, not a study with real reviewers. It uses only the standard library
+and writes `docs/evidence/reviewer_sensitivity.json`
+([docs/testing.md](docs/testing.md#reviewer-accuracy)).
+
 ### Building the Hugging Face Space
 
 ```bash
@@ -220,7 +237,7 @@ The notebooks run on Kaggle and download their data from Zenodo. Run each with
 |---|---|---|
 | `01-data-collection.ipynb` | Downloads the diagnosis dataset, verifies its checksum, and checks its structure | Internet on |
 | `02-data-preparation-and-baseline.ipynb` | Data preparation and exploratory analysis, and a baseline using generic image features | Internet on, GPU T4 |
-| `03-detection.ipynb` | Trains the egg detector on the annotated part of the same dataset (SHdataset_12k), disjoint from the 65 evaluation patients | Internet on, GPU T4 |
+| `03-detection.ipynb` | Trains the egg detector on the annotated part of the same dataset (SHdataset_12k), a separate collection from the 65 evaluation patients (see [Limitations](#limitations)) | Internet on, GPU T4 |
 | `04-prediction-and-evaluation.ipynb` | Scores all 65 patients, applies triage, compares it with alternative systems, and evaluates deferral | Internet on, GPU T4, output of `03` attached |
 | `05-export.ipynb` | Exports the detector to ONNX, checks it end to end on all 65 patients, and builds the app's tiles and triage rule | Internet on, outputs of `03` and `04` attached |
 
@@ -295,9 +312,9 @@ changed because of it.
 
 | Strategy | Result |
 |---|---|
-| Backend unit and integration (pytest) | 108 passed, 96% statement coverage |
-| Frontend unit and component (Vitest) | 38 passed |
-| End to end (Playwright, Chromium) | 8 passed, including a real 117-image upload and switching the decision setting |
+| Backend unit and integration (pytest) | 194 passed, 96% statement coverage |
+| Frontend unit and component (Vitest) | 84 passed |
+| End to end (Playwright, Chromium) | 15 passed, including a real 117-image upload and switching the decision setting |
 | API contract (`npm run check:api`) | All fields the frontend reads are present |
 | Real samples (DT40, DT02, DT29) | All three decisions match the stored results, locally and live |
 | Compatibility (3 engines × 3 sizes × 8 pages) | Local 72 of 72; live 69 of 72 (a WebKit console message on one page) |
@@ -343,7 +360,9 @@ A ResNet18, pre-trained on ImageNet and fine-tuned end to end, gives each tile a
 score from 0 to 1: how likely it is to contain an egg. It was trained on about
 32,000 tiles from SHdataset_12k, cut the same way, with a tile counted as an egg
 tile if it held at least 500 marked egg pixels. Validation AUROC on held-out tiles
-is **0.985**.
+is **0.985**. This tile-level figure may be optimistic, because the validation
+split used blocks of consecutive frames from the same samples; the patient-level
+results are the main measure.
 
 ### Triage
 
@@ -452,11 +471,13 @@ alone they look alike, which is why they are referred.
 
 - **65 patients.** Every estimate has a wide interval; the results show the
   approach works on this cohort, not clinical performance.
-- **No external validation.** The detector's training images and the 65 evaluation
-  patients are disjoint parts of the same dataset, imaged with the same device (the
-  Schistoscope), so there is no external validation yet. The triage cut-offs are
+- **No external validation.** The detector's training images and the 65
+  diagnosis-test patients come from separate collections, but the public files
+  carry no sample IDs, so overlap between them cannot be fully ruled out. Both
+  were imaged with the same device (the Schistoscope). The triage cut-offs are
   also learned and tested within the same 65 patients, through nested
-  cross-validation. A cohort from another site is needed.
+  cross-validation. The patient-level results should be confirmed on data from
+  another site.
 - **The cut-offs depend on the most extreme patients in training**: the healthy
   patient with the most false alarms, and the infected patient with the faintest
   eggs.
@@ -479,6 +500,22 @@ alone they look alike, which is why they are referred.
 1. Retrain the detector with debris and fibres as negative examples
 2. Validate on new field samples from another site
 3. Run analysis beside the microscope, for sites without a reliable connection
+
+## Changes after supervisor and panel feedback
+
+- **Reviewer sensitivity analysis**: expected final sensitivity and specificity
+  when the reviewer is 80% to 100% accurate
+  ([Reviewer sensitivity analysis](#reviewer-sensitivity-analysis)).
+- **Overlap wording**: the detector's training images and the 65 test patients
+  are no longer described as disjoint; overlap cannot be fully ruled out
+  ([Limitations](#limitations)).
+- **Tile-level AUROC caveat**: the detector's 0.985 may be optimistic; the
+  patient-level results are the main measure ([The egg detector](#the-egg-detector)).
+- **Updated test counts**: 194 backend, 84 frontend and 15 end-to-end tests,
+  all passing ([6. Testing](#6-testing)).
+- **Website wording**: the first-visit guide and the privacy policy now say that
+  the technician's verdict is the final result for a referred sample, and the
+  guide says that uploaded samples are not stored and do not join the Queue.
 
 ## API endpoints
 
